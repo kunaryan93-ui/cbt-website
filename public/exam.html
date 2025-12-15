@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CBT Exam</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+  <h2>CBT Examination</h2>
+  <h3 id="timer"></h3>
+
+  <div id="exam"></div>
+
+  <div style="text-align:center; margin-top:20px;">
+    <button onclick="submitExam()">Submit Exam</button>
+  </div>
+</div>
+
+<script>
+let answers = [];
+let time = 300; // 5 minutes
+
+// TIMER
+setInterval(() => {
+  let m = Math.floor(time / 60);
+  let s = time % 60;
+  document.getElementById("timer").innerText =
+    `Time Left: ${m}:${s < 10 ? '0' : ''}${s}`;
+  time--;
+  if (time < 0) submitExam();
+}, 1000);
+
+// FETCH QUESTIONS
+fetch('/questions')
+  .then(res => res.json())
+  .then(data => {
+    let html = "";
+
+    if (data.length === 0) {
+      html = "<p>No questions found.</p>";
+    }
+
+    data.forEach((q, i) => {
+      html += `<div class="question">`;
+      html += `<p>${i + 1}. ${q.question}</p>`;
+      html += `<div class="options">`;
+
+      q.options.forEach((op, j) => {
+        html += `
+          <label>
+            <input type="radio" name="q${i}"
+              onclick="answers[${i}] = ${j}">
+            ${op}
+          </label><br>
+        `;
+      });
+
+      html += `</div></div>`;
+    });
+
+    document.getElementById("exam").innerHTML = html;
+  })
+  .catch(err => {
+    document.getElementById("exam").innerText =
+      "Error loading questions";
+    console.error(err);
+  });
+
+// SUBMIT
+function submitExam() {
+  fetch('/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(answers)
+  })
+  .then(res => res.json())
+  .then(r => {
+    localStorage.setItem("result", JSON.stringify(r));
+    window.location.href = "result.html";
+  });
+}
+</script>
+
+</body>
+</html>

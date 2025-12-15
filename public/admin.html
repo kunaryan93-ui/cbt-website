@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Panel</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+  <h2>Admin Panel – Add Question</h2>
+
+  <input id="question" placeholder="Enter Question" style="width:100%"><br><br>
+
+  <input id="op1" placeholder="Option 1"><br><br>
+  <input id="op2" placeholder="Option 2"><br><br>
+  <input id="op3" placeholder="Option 3"><br><br>
+  <input id="op4" placeholder="Option 4"><br><br>
+
+  <input id="ans" placeholder="Correct option number (0–3)"><br><br>
+
+  <button onclick="addQuestion()">Add Question</button>
+
+  <p id="msg"></p>
+</div>
+
+<script>
+function addQuestion() {
+  const q = {
+    question: document.getElementById("question").value,
+    options: [
+      document.getElementById("op1").value,
+      document.getElementById("op2").value,
+      document.getElementById("op3").value,
+      document.getElementById("op4").value
+    ],
+    answer: Number(document.getElementById("ans").value)
+  };
+
+  fetch('/add-question', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(q)
+  })
+  .then(res => res.json())
+  .then(data => {
+    document.getElementById("msg").innerText = data.message;
+  });
+}
+</script>
+
+</body>
+</html>

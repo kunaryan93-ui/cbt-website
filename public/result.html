@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<div class="container">
+  <h2>Exam Result</h2>
+  <p class="result" id="res"></p>
+</div>
+
+
+<h2>Exam Result</h2>
+<p id="res"></p>
+
+<script>
+const r = JSON.parse(localStorage.getItem("result"));
+document.getElementById("res").innerText =
+  `Your Score: ${r.score} / ${r.total}`;
+</script>
+
+</body>
+</html>
